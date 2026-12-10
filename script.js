@@ -195,7 +195,38 @@ function toggleFaq(btn) {
 }
 
 
-/* 10. FORMULARIO → WhatsApp */
+/* 10. TARJETAS DE SERVICIOS QUE GIRAN
+   Con mouse giran al pasar por encima (lo resuelve el CSS).
+   En celulares y tablets giran al tocarlas; se abre una por vez.
+   Se decide en cada toque (no al cargar), así funciona aunque se pase de
+   computadora a celular sin recargar, o en notebooks con pantalla táctil. */
+(function () {
+  const cards = document.querySelectorAll('.serv-card');
+  if (!cards.length) return;
+  const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  function setFlip(card, on) {
+    card.classList.toggle('is-flipped', on);
+    const btn = card.querySelector('.serv-toggle');
+    if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+
+  // Si se pasa a usar mouse, se cierran las que quedaron abiertas por toque
+  mouse.addEventListener('change', () => { if (mouse.matches) cards.forEach(c => setFlip(c, false)); });
+
+  cards.forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('.serv-cta')) return;   // el botón "Pedir propuesta" navega normal
+      const touch = e.pointerType === 'touch' || e.pointerType === 'pen' || !mouse.matches;
+      if (!touch) return;                          // con mouse gira al pasar por encima (CSS)
+      const on = !card.classList.contains('is-flipped');
+      cards.forEach(c => { if (c !== card) setFlip(c, false); });
+      setFlip(card, on);
+    });
+  });
+})();
+
+/* 11. FORMULARIO → WhatsApp */
 function handleSubmit(event) {
   event.preventDefault();
   const form     = event.target;
@@ -223,6 +254,6 @@ function handleSubmit(event) {
 }
 
 
-/* 11. AÑO DEL PIE DE PÁGINA */
+/* 12. AÑO DEL PIE DE PÁGINA */
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
